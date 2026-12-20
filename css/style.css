@@ -186,7 +186,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   overflow: hidden;
 }
 .hero-media { position: absolute; inset: 0; }
-.hero-media img { object-position: center 20%; }
+.hero-media img { object-position: center 55%; }
 .hero-overlay {
   position: absolute;
   inset: 0;
