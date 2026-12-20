@@ -1,0 +1,219 @@
+/* ============================================================
+   BINTANG MUDA ACADEMY BALI — Main Script
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  /* ---------- Navbar: background saat scroll ---------- */
+  const navbar = document.getElementById("navbar");
+
+  /* ---------- Highlight menu sesuai section aktif ---------- */
+  const sections = ["hero", "about", "program", "selection", "news", "contact"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const navAnchors = document.querySelectorAll(".nav-links a:not(.nav-cta)");
+
+  function highlightActiveLink() {
+    const y = window.scrollY + 140;
+    let current = sections[0]?.id;
+    for (const s of sections) {
+      if (s.offsetTop <= y) current = s.id;
+    }
+    navAnchors.forEach((a) => {
+      a.classList.toggle("active", a.getAttribute("href") === `#${current}`);
+    });
+  }
+
+  const onScroll = () => {
+    navbar.classList.toggle("scrolled", window.scrollY > 40);
+    highlightActiveLink();
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Menu mobile ---------- */
+  const hamburger = document.getElementById("hamburger");
+  const navLinks = document.getElementById("navLinks");
+
+  hamburger.addEventListener("click", () => {
+    hamburger.classList.toggle("open");
+    navLinks.classList.toggle("open");
+  });
+
+  navLinks.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      hamburger.classList.remove("open");
+      navLinks.classList.remove("open");
+    })
+  );
+
+  /* ---------- Animasi reveal saat elemen masuk viewport ---------- */
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+  /* ---------- Form Pendaftaran ---------- */
+  const form = document.getElementById("formDaftar");
+  const status = document.getElementById("formStatus");
+  const btnWa = document.getElementById("btnWa");
+  const btnGroup = document.getElementById("btnGroup");
+
+  // Link grup WhatsApp (jika dikonfigurasi)
+  if (BMA_CONFIG.WA_GROUP) btnGroup.href = BMA_CONFIG.WA_GROUP;
+
+  // Tampilkan tombol konfirmasi WhatsApp dengan pesan berisi data pendaftar
+  const showWaButton = (data) => {
+    if (!BMA_CONFIG.ADMIN_WA) return;
+    const msg = [
+      "Halo Admin BMA Bali,",
+      "Saya ingin konfirmasi pendaftaran:",
+      "",
+      `Nama: ${data.nama} (${data.panggilan})`,
+      `TTL: ${data.tempatLahir}, ${data.tanggalLahir}`,
+      `Gender: ${data.gender}`,
+      `No. WhatsApp: ${data.wa}`,
+      `Nama Ayah: ${data.ayah}`,
+      `Nama Ibu: ${data.ibu}`,
+      `Size Jersey: ${data.jersey}`,
+    ].join("\n");
+    btnWa.href = `https://wa.me/${BMA_CONFIG.ADMIN_WA}?text=${encodeURIComponent(msg)}`;
+    btnWa.classList.remove("hidden");
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Validasi: input, select, textarea, radio, dan checkbox wajib
+    let valid = true;
+    form
+      .querySelectorAll("input[required], select[required], textarea[required]")
+      .forEach((el) => {
+        let empty;
+        if (el.type === "checkbox") empty = !el.checked;
+        else if (el.type === "radio")
+          empty = !form.querySelector(`input[name="${el.name}"]:checked`);
+        else empty = !el.value.trim();
+
+        if (el.type === "radio") {
+          const choice = el.closest(".choice");
+          if (choice) choice.classList.toggle("invalid", empty);
+        } else {
+          el.classList.toggle("invalid", empty);
+        }
+        if (empty) valid = false;
+      });
+
+    if (!valid) {
+      status.textContent = "Mohon lengkapi kolom bertanda * terlebih dahulu.";
+      status.className = "form-status err";
+      return;
+    }
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    if (BMA_CONFIG.GOOGLE_FORM.ACTION) {
+      /* ---------- Mode utama: kirim ke Google Form ---------- */
+      status.textContent = "Mengirim pendaftaran…";
+      status.className = "form-status";
+      try {
+        const E = BMA_CONFIG.GOOGLE_FORM.ENTRIES;
+        // Google Form menerima tanggal dalam format ISO (YYYY-MM-DD)
+        // — persis seperti nilai asli <input type="date">
+
+        const params = new URLSearchParams();
+        const pairs = {
+          [E.nama]: data.nama,
+          [E.panggilan]: data.panggilan,
+          [E.tempatLahir]: data.tempatLahir,
+          // Tanggal lahir dikirim format ISO (YYYY-MM-DD) — sesuai tuntutan Google Form
+          [E.tanggalLahir]: data.tanggalLahir,
+          [E.gender]: data.gender,
+          [E.alamat]: data.alamat,
+          [E.nisn]: data.nisn,
+          [E.nik]: data.nik,
+          [E.wa]: data.wa,
+          [E.email]: data.email,
+          [E.ayah]: data.ayah,
+          [E.kerjaAyah]: data.kerjaAyah || "",
+          [E.waAyah]: data.waAyah,
+          [E.ibu]: data.ibu,
+          [E.kerjaIbu]: data.kerjaIbu || "",
+          [E.waIbu]: data.waIbu,
+          [E.jersey]: data.jersey,
+        };
+        for (const [k, v] of Object.entries(pairs)) {
+          if (k) params.append(k, v ?? "");
+        }
+
+        // no-cors: Google tidak mengizinkan membaca responsnya,
+        // request yang tidak error dianggap terkirim.
+        await fetch(BMA_CONFIG.GOOGLE_FORM.ACTION, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params.toString(),
+        });
+
+        status.textContent =
+          "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
+        status.className = "form-status ok";
+        showWaButton(data);
+        btnGroup.classList.remove("hidden");
+        form.reset();
+      } catch (_) {
+        status.textContent =
+          "✖ Gagal mengirim pendaftaran. Periksa koneksi internet lalu coba lagi.";
+        status.className = "form-status err";
+      }
+    } else if (BMA_CONFIG.API_URL) {
+      /* ---------- Mode alternatif: kirim ke Google Sheets ---------- */
+      status.textContent = "Mengirim pendaftaran…";
+      status.className = "form-status";
+      try {
+        const res = await fetch(BMA_CONFIG.API_URL, {
+          method: "POST",
+          // text/plain agar tidak memicu CORS preflight (Apps Script tidak mendukungnya)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "create",
+            key: BMA_CONFIG.ADMIN_KEY,
+            data,
+          }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Server menolak data.");
+        status.textContent =
+          "✔ Pendaftaran terkirim! Tim BMA Bali akan menghubungimu via WhatsApp dalam 1×24 jam.";
+        status.className = "form-status ok";
+        showWaButton(data);
+        form.reset();
+      } catch (err) {
+        status.textContent =
+          "✖ Gagal mengirim pendaftaran (" + err.message + "). Silakan coba lagi.";
+        status.className = "form-status err";
+      }
+    } else {
+      /* ---------- Mode demo: simpan ke localStorage ---------- */
+      try {
+        const list = JSON.parse(localStorage.getItem("bma_pendaftar") || "[]");
+        list.push({ ...data, waktu: new Date().toISOString() });
+        localStorage.setItem("bma_pendaftar", JSON.stringify(list));
+      } catch (_) {
+        /* localStorage tidak tersedia — lanjut saja */
+      }
+
+      status.textContent =
+        "✔ Pendaftaran terkirim! Tim BMA Bali akan menghubungimu via WhatsApp dalam 1×24 jam.";
+      status.className = "form-status ok";
+      showWaButton(data);
+      form.reset();
+    }
+  });
+});

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Bintang Muda Academy Bali</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <!-- ============ LOGIN ============ -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-box" id="loginForm" novalidate>
+      <div class="login-logo">
+        <img src="assets/logo.png" alt="Logo Bintang Muda Academy Bali" />
+      </div>
+      <h1><span class="line-white">ADMIN</span> <span class="line-gold">BMA BALI</span></h1>
+      <p class="login-sub">Masuk untuk melihat data pendaftar seleksi</p>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="admin" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+      <button type="submit" class="btn btn-gold btn-full">Login <span class="arrow">→</span></button>
+      <p class="form-status" id="loginStatus"></p>
+      <a class="login-back" href="index.html">← Kembali ke website</a>
+    </form>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div class="dash hidden" id="dashView">
+    <header class="dash-top">
+      <div class="container dash-top-inner">
+        <span class="dash-title">DASHBOARD <em>ADMIN</em></span>
+        <div class="dash-actions">
+          <button class="btn btn-outline btn-sm" id="btnExport">Export CSV</button>
+          <button class="btn btn-outline btn-sm" id="btnLogout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container dash-main">
+      <div class="dash-stats">
+        <div class="stat"><strong id="statTotal">0</strong><span>Total Pendaftar</span></div>
+        <div class="stat"><strong id="statToday">0</strong><span>Hari Ini</span></div>
+        <div class="stat"><strong id="statWeek">0</strong><span>7 Hari Terakhir</span></div>
+      </div>
+
+      <div class="dash-bar">
+        <input type="search" id="search" placeholder="Cari nama, orang tua, atau nomor WhatsApp…" />
+        <span class="dash-note" id="dashNote"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tablePendaftar">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Waktu</th>
+              <th>Nama</th>
+              <th>TTL</th>
+              <th>Usia</th>
+              <th>Posisi</th>
+              <th>Program</th>
+              <th>Orang Tua</th>
+              <th>WhatsApp</th>
+              <th>Alamat</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <p class="empty-note hidden" id="emptyNote">Belum ada data pendaftar.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

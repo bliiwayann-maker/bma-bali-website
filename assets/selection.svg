@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1000" viewBox="0 0 750 1000">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="30%" r="90%">
+      <stop offset="0" stop-color="#2a2620"/>
+      <stop offset="0.5" stop-color="#141310"/>
+      <stop offset="1" stop-color="#0a0a0a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5d67b"/>
+      <stop offset="1" stop-color="#b8860b"/>
+    </linearGradient>
+  </defs>
+  <rect width="750" height="1000" fill="url(#bg)"/>
+  <g stroke="#d4af37" stroke-opacity="0.14" stroke-width="2" fill="none">
+    <circle cx="750" cy="1000" r="500"/>
+    <line x1="0" y1="1000" x2="750" y2="0"/>
+    <line x1="0" y1="750" x2="750" y2="750"/>
+  </g>
+  <g transform="translate(335,430)">
+    <path d="M40 0 L76 13 V44 C76 68 60 82 40 87 C20 82 4 68 4 44 V13 Z" fill="#111" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="40" cy="34" r="15" fill="#fff"/>
+    <path d="M40 24 L43 31 L50 31.5 L45 36 L46.5 43 L40 39 L33.5 43 L35 36 L30 31.5 L37 31 Z" fill="#111"/>
+    <path d="M40 55 L48 61 L45 71 L40 65 L35 71 L32 61 Z" fill="#d4af37"/>
+  </g>
+  <text x="375" y="560" text-anchor="middle" font-family="Arial Black, Arial" font-weight="bold" font-size="26" fill="#f5d67b" letter-spacing="4">SELEKSI PEMAIN</text>
+  <text x="375" y="590" text-anchor="middle" font-family="Arial" font-size="15" fill="#8a8578" letter-spacing="2">GANTI DENGAN FOTO ASLI (assets/selection.jpg)</text>
+</svg>
