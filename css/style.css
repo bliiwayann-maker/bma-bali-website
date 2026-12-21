@@ -182,7 +182,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   position: relative;
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   overflow: hidden;
 }
 .hero-media { position: absolute; inset: 0; }
@@ -191,7 +191,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.72) 45%, rgba(5,5,5,0.25) 100%),
+    linear-gradient(270deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.72) 45%, rgba(5,5,5,0.25) 100%),
     linear-gradient(0deg, var(--black) 0%, transparent 30%);
 }
 .hero-diagonal {
@@ -202,7 +202,14 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   clip-path: polygon(0 100%, 100% 0, 100% 100%, 0 100%);
 }
 
-.hero-content { position: relative; z-index: 2; max-width: 640px; padding-top: 90px; }
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+  margin: 0 4% 0 auto;
+  padding-top: 110px;
+  text-align: right;
+}
 .hero-tags {
   color: var(--gold);
   letter-spacing: 6px;
@@ -533,6 +540,8 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
 
 @media (max-width: 720px) {
   .hamburger { display: flex; }
+  .hero { align-items: center; }
+  .hero-content { margin: 0; text-align: left; padding-top: 110px; }
   .nav-links {
     position: fixed;
     inset: 0 0 0 auto;
