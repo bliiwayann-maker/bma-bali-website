@@ -195,7 +195,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.72) 45%, rgba(5,5,5,0.25) 100%),
+    linear-gradient(90deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.78) 45%, rgba(5,5,5,0.25) 100%),
     linear-gradient(0deg, var(--black) 0%, transparent 30%);
 }
 .hero-diagonal {
@@ -220,7 +220,14 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   font-weight: 700;
   margin: 1.1rem 0;
 }
-.hero-desc { max-width: 460px; color: var(--muted); margin-bottom: 1.8rem; }
+.hero-desc {
+  max-width: 460px;
+  color: #f0ede6;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
+  margin-bottom: 1.8rem;
+}
 
 /* ---------- Sections ---------- */
 .section { padding: clamp(4rem, 8vw, 6.5rem) 0; position: relative; }
