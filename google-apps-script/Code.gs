@@ -11,7 +11,7 @@
 // ⚙️ KUNCI RAHASIA — HARUS sama dengan ADMIN_KEY di js/config.js
 const ADMIN_KEY = 'bma-2026-x7k9m2';
 
-const SHEET_NAME = 'Pendaftar';
+const SHEET_NAME = 'Pendaftar kelas';
 const DRIVE_FOLDER = 'BMA Bali — Bukti Transfer';
 
 const HEADERS = [

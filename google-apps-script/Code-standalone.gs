@@ -12,7 +12,7 @@ const ADMIN_KEY = 'bma-2026-x7k9m2';
 // ID spreadsheet tujuan (dari URL: docs.google.com/spreadsheets/d/<ID>/edit)
 const SPREADSHEET_ID = '17OUE5Y5qCOTxkhbR7zsSMdWUhnmhYrptmczAwxm6nXI';
 
-const SHEET_NAME = 'Pendaftar';
+const SHEET_NAME = 'Pendaftar kelas';
 const DRIVE_FOLDER = 'BMA Bali — Bukti Transfer';
 
 const HEADERS = [
