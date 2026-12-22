@@ -18,7 +18,8 @@ const BMA_CONFIG = {
   // Jalur utama: data pendaftar + file bukti transfer masuk ke
   // Google Sheets & Google Drive. Isi dengan URL /exec hasil deploy
   // (lihat SETUP-DATABASE.md). Selama kosong, form belum bisa mengirim data.
-  API_URL: "",
+  API_URL:
+    "https://script.google.com/macros/s/AKfycbzng5ChAl43zvOygOyFV6KlTjv-AzGdFKmQXdy7nRSbUAp9vtV31kyA6ljohu_MHo5a/exec",
 
   // Kunci admin — HARUS sama dengan ADMIN_KEY di google-apps-script/Code.gs
   ADMIN_KEY: "bma-2026-x7k9m2",
