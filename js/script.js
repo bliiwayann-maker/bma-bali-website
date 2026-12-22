@@ -279,10 +279,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       status.textContent =
-        "✔ Pendaftaran terkirim! Tim BMA Bali akan menghubungimu via WhatsApp dalam 1×24 jam.";
-      status.className = "form-status ok";
+        "⚠ Backend pendaftaran belum terhubung. Data BELUM terkirim — silakan hubungi admin BMA.";
+      status.className = "form-status err";
       showWaButton(data);
-      form.reset();
     }
   });
 });
