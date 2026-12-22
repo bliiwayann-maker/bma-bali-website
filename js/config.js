@@ -34,13 +34,15 @@ const BMA_CONFIG = {
   // Link grup WhatsApp BMA (tampil setelah pendaftaran berhasil)
   WA_GROUP: "https://chat.whatsapp.com/LdnlYCJU4eeFRnOnZXfRaP?mode=gi_t",
 
-  // ===== Backend Google Sheets (opsional, lihat SETUP-DATABASE.md) =====
-  // Jika GOOGLE_FORM.ACTION diisi, Google Form yang dipakai dan
-  // setting di bawah ini diabaikan untuk pengiriman data.
+  // ===== Backend Google Sheets + Drive (Apps Script) =====
+  // Jalur utama: data pendaftar + file bukti transfer masuk ke
+  // Google Sheets & Google Drive. Isi dengan URL /exec hasil deploy
+  // (lihat SETUP-DATABASE.md). Selama kosong, website memakai
+  // Google Form / mode demo sebagai cadangan.
   API_URL: "",
 
   // Kunci admin — HARUS sama dengan ADMIN_KEY di google-apps-script/Code.gs
-  ADMIN_KEY: "GANTI-DENGAN-KUNCI-RAHASIA-ANDA",
+  ADMIN_KEY: "bma-2026-x7k9m2",
 
   // Nomor WhatsApp admin untuk tombol konfirmasi (format internasional tanpa +)
   // Contoh: "6281234567890". Kosongkan ("") untuk menyembunyikan tombol WhatsApp.

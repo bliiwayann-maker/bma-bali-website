@@ -103,7 +103,7 @@ function renderTable() {
 
   const filtered = cache.filter((d) =>
     !q ||
-    [d.nama, d.ortu, d.wa, d.alamat].some((v) =>
+    [d.nama, d.panggilan, d.ayah, d.ibu, d.wa, d.email, d.alamat].some((v) =>
       (v || "").toLowerCase().includes(q)
     )
   );
@@ -128,12 +128,16 @@ function renderTable() {
         <td class="num">${i + 1}</td>
         <td class="num">${formatTime(d.waktu)}</td>
         <td>${escapeHtml(d.nama)}</td>
-        <td>${escapeHtml(d.ttl)}</td>
-        <td class="num">${escapeHtml(d.usia)}</td>
-        <td>${escapeHtml(d.posisi || "-")}</td>
-        <td>${escapeHtml(d.program || "-")}</td>
-        <td>${escapeHtml(d.ortu)}</td>
+        <td>${escapeHtml(d.tempatLahir ? `${d.tempatLahir}, ${d.tanggalLahir}` : d.ttl || "-")}</td>
+        <td>${escapeHtml(d.gender || "-")}</td>
         <td>${escapeHtml(d.wa)}</td>
+        <td>${escapeHtml([d.ayah, d.ibu].filter(Boolean).join(" / ") || d.ortu || "-")}</td>
+        <td>${escapeHtml(d.jersey || "-")}</td>
+        <td>${
+          /^https?:\/\//.test(d.buktiTransfer || "")
+            ? `<a href="${escapeHtml(d.buktiTransfer)}" target="_blank" rel="noopener">Lihat</a>`
+            : escapeHtml(d.buktiTransfer || "-")
+        }</td>
         <td>${escapeHtml(d.alamat || "-")}</td>
         <td><button class="btn-del" data-id="${escapeHtml(d.waktu)}">Hapus</button></td>
       </tr>`
@@ -199,9 +203,9 @@ document.getElementById("btnExport").addEventListener("click", () => {
     alert("Belum ada data untuk diexport.");
     return;
   }
-  const headers = ["Waktu", "Nama", "TTL", "Usia", "Posisi", "Program", "Orang Tua", "WhatsApp", "Alamat"];
+  const headers = ["Waktu", "Nama Lengkap", "Panggilan", "Tempat Lahir", "Tanggal Lahir", "Gender", "WhatsApp", "Email", "Ayah", "Pekerjaan Ayah", "WA Ayah", "Ibu", "Pekerjaan Ibu", "WA Ibu", "Jersey", "Alamat", "Bukti Transfer"];
   const rows = cache.map((d) =>
-    [d.waktu, d.nama, d.ttl, d.usia, d.posisi || "", d.program || "", d.ortu, d.wa, d.alamat || ""]
+    [d.waktu, d.nama, d.panggilan, d.tempatLahir, d.tanggalLahir, d.gender, d.wa, d.email, d.ayah, d.kerjaAyah, d.waAyah, d.ibu, d.kerjaIbu, d.waIbu, d.jersey, d.alamat, d.buktiTransfer]
       .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
       .join(";")
   );

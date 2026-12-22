@@ -1,19 +1,25 @@
 /*******************************************************
- * BINTANG MUDA ACADEMY BALI — Backend Google Sheets
+ * BINTANG MUDA ACADEMY BALI — Backend Google Sheets + Drive
  *
  * Script ini dipasang di Google Apps Script (terikat ke
  * sebuah Google Spreadsheet) dan berfungsi sebagai API
- * untuk menyimpan & membaca data pendaftar seleksi.
+ * untuk menyimpan data pendaftar + file bukti transfer.
  *
  * Cara pemasangan: lihat SETUP-DATABASE.md
  *******************************************************/
 
-// ⚙️ KUNCI RAHASIA — GANTI sebelum deploy!
-// Harus sama persis dengan ADMIN_KEY di js/config.js
-const ADMIN_KEY = 'GANTI-DENGAN-KUNCI-RAHASIA-ANDA';
+// ⚙️ KUNCI RAHASIA — HARUS sama dengan ADMIN_KEY di js/config.js
+const ADMIN_KEY = 'bma-2026-x7k9m2';
 
 const SHEET_NAME = 'Pendaftar';
-const HEADERS = ['Waktu', 'Nama', 'TTL', 'Usia', 'Posisi', 'Program', 'Orang Tua', 'WhatsApp', 'Alamat'];
+const DRIVE_FOLDER = 'BMA Bali — Bukti Transfer';
+
+const HEADERS = [
+  'Waktu', 'Nama Lengkap', 'Nama Panggilan', 'Tempat Lahir', 'Tanggal Lahir',
+  'Gender', 'Alamat', 'NISN', 'NIK', 'No. WhatsApp', 'Email',
+  'Nama Ayah', 'Pekerjaan Ayah', 'WA Ayah', 'Nama Ibu', 'Pekerjaan Ibu', 'WA Ibu',
+  'Size Jersey', 'Bukti Transfer',
+];
 
 /* ---------- Router ---------- */
 function doGet(e) {
@@ -35,7 +41,6 @@ function handle(req) {
   const out = (json) =>
     ContentService.createTextOutput(JSON.stringify(json)).setMimeType(ContentService.MimeType.JSON);
 
-  // Autentikasi sederhana: semua request wajib membawa kunci admin
   if (req.key !== ADMIN_KEY) return out({ ok: false, error: 'Kunci admin salah.' });
 
   const lock = LockService.getScriptLock();
@@ -45,19 +50,32 @@ function handle(req) {
     }
 
     if (req.action === 'create') {
-      lock.waitLock(10000); // hindari tabrakan saat banyak pendaftar bersamaan
+      lock.waitLock(20000); // hindari tabrakan saat banyak pendaftar bersamaan
       const d = req.data || {};
       if (!d.nama || !d.wa) return out({ ok: false, error: 'Nama dan No. WhatsApp wajib diisi.' });
+
+      const fileUrl = saveFile(d.file);
+
       getSheet().appendRow([
         new Date().toISOString(),
         d.nama || '',
-        d.ttl || '',
-        d.usia || '',
-        d.posisi || '',
-        d.program || '',
-        d.ortu || '',
-        d.wa || '',
+        d.panggilan || '',
+        d.tempatLahir || '',
+        d.tanggalLahir || '',
+        d.gender || '',
         d.alamat || '',
+        d.nisn || '',
+        d.nik || '',
+        d.wa || '',
+        d.email || '',
+        d.ayah || '',
+        d.kerjaAyah || '',
+        d.waAyah || '',
+        d.ibu || '',
+        d.kerjaIbu || '',
+        d.waIbu || '',
+        d.jersey || '',
+        fileUrl,
       ]);
       return out({ ok: true });
     }
@@ -84,6 +102,32 @@ function handle(req) {
   }
 }
 
+/* ---------- Simpan file bukti transfer ke Google Drive ---------- */
+function saveFile(file) {
+  if (!file || !file.data) return '';
+  try {
+    const folder = getFolder();
+    const bytes = Utilities.base64Decode(file.data);
+    const safeName = (file.name || 'bukti-transfer')
+      .replace(/[\\/:*?"<>|]/g, '-')
+      .slice(0, 120);
+    const blob = Utilities.newBlob(bytes, file.mime || 'application/octet-stream', safeName);
+    const created = folder.createFile(blob);
+    // Bisa dibuka lewat link oleh admin (tidak publik untuk diubah)
+    created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return created.getUrl();
+  } catch (err) {
+    // Jangan gagalkan pendaftaran hanya karena file bermasalah
+    return 'GAGAL SIMPAN FILE: ' + String((err && err.message) || err);
+  }
+}
+
+function getFolder() {
+  const it = DriveApp.getFoldersByName(DRIVE_FOLDER);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(DRIVE_FOLDER);
+}
+
 /* ---------- Helper spreadsheet ---------- */
 function getSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -104,13 +148,23 @@ function readRows() {
     .map((r) => ({
       waktu: toIso(r[0]),
       nama: String(r[1]),
-      ttl: String(r[2]),
-      usia: String(r[3]),
-      posisi: String(r[4]),
-      program: String(r[5]),
-      ortu: String(r[6]),
-      wa: String(r[7]),
-      alamat: String(r[8]),
+      panggilan: String(r[2]),
+      tempatLahir: String(r[3]),
+      tanggalLahir: String(r[4]),
+      gender: String(r[5]),
+      alamat: String(r[6]),
+      nisn: String(r[7]),
+      nik: String(r[8]),
+      wa: String(r[9]),
+      email: String(r[10]),
+      ayah: String(r[11]),
+      kerjaAyah: String(r[12]),
+      waAyah: String(r[13]),
+      ibu: String(r[14]),
+      kerjaIbu: String(r[15]),
+      waIbu: String(r[16]),
+      jersey: String(r[17]),
+      buktiTransfer: String(r[18] || ''),
     }));
 }
 

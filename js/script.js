@@ -64,6 +64,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.getElementById("formStatus");
   const btnWa = document.getElementById("btnWa");
   const btnGroup = document.getElementById("btnGroup");
+  const fileInput = document.getElementById("buktiTransfer");
+
+  /* ---------- Utilitas file bukti transfer ---------- */
+  const MAX_FILE_MB = 10;
+
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Gagal membaca file."));
+      reader.readAsDataURL(file);
+    });
+
+  // Foto dari HP sering 5–10 MB — kompres ke maksimal 1600px & JPEG 82%
+  // supaya kiriman cepat dan hemat kuota.
+  const fileToPayload = async (file) => {
+    if (!file) return null;
+
+    if (file.type.startsWith("image/")) {
+      try {
+        const bitmap = await createImageBitmap(file);
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        if (bitmap.close) bitmap.close();
+        return {
+          name: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+          mime: "image/jpeg",
+          data: dataUrl.split(",")[1],
+        };
+      } catch (_) {
+        /* fallback: kirim gambar asli */
+      }
+    }
+
+    const dataUrl = await readFileAsDataUrl(file);
+    return {
+      name: file.name,
+      mime: file.type || "application/octet-stream",
+      data: String(dataUrl).split(",")[1],
+    };
+  };
 
   // Link grup WhatsApp (jika dikonfigurasi)
   if (BMA_CONFIG.WA_GROUP) btnGroup.href = BMA_CONFIG.WA_GROUP;
@@ -116,10 +162,59 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const data = Object.fromEntries(new FormData(form).entries());
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+    if (file && file.size > MAX_FILE_MB * 1024 * 1024) {
+      status.textContent = `Ukuran file terlalu besar (maksimal ${MAX_FILE_MB} MB).`;
+      status.className = "form-status err";
+      return;
+    }
 
-    if (BMA_CONFIG.GOOGLE_FORM.ACTION) {
-      /* ---------- Mode utama: kirim ke Google Form ---------- */
+    // File dikirim terpisah sebagai base64 — jangan ikut jadi objek data
+    const fd = new FormData(form);
+    fd.delete("buktiTransfer");
+    const data = Object.fromEntries(fd.entries());
+
+    if (BMA_CONFIG.API_URL) {
+      /* ---------- Mode utama: Apps Script (Sheets + Drive) ---------- */
+      status.textContent = "Mengirim pendaftaran & bukti transfer…";
+      status.className = "form-status";
+      try {
+        const filePayload = await fileToPayload(file);
+
+        const res = await fetch(BMA_CONFIG.API_URL, {
+          method: "POST",
+          // text/plain agar tidak memicu CORS preflight (Apps Script tidak mendukungnya)
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "create",
+            key: BMA_CONFIG.ADMIN_KEY,
+            data: { ...data, file: filePayload },
+          }),
+        });
+
+        let json = null;
+        try {
+          json = await res.json();
+        } catch (_) {
+          /* respons bukan JSON — ditangani di bawah */
+        }
+        if (!res.ok || (json && !json.ok)) {
+          throw new Error((json && json.error) || `HTTP ${res.status}`);
+        }
+
+        status.textContent =
+          "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
+        status.className = "form-status ok";
+        showWaButton(data);
+        btnGroup.classList.remove("hidden");
+        form.reset();
+      } catch (err) {
+        status.textContent =
+          "✖ Gagal mengirim pendaftaran (" + err.message + "). Silakan coba lagi.";
+        status.className = "form-status err";
+      }
+    } else if (BMA_CONFIG.GOOGLE_FORM.ACTION) {
+      /* ---------- Mode cadangan: kirim ke Google Form ---------- */
       status.textContent = "Mengirim pendaftaran…";
       status.className = "form-status";
       try {
@@ -161,8 +256,9 @@ document.addEventListener("DOMContentLoaded", () => {
           body: params.toString(),
         });
 
-        status.textContent =
-          "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
+        status.textContent = file
+          ? "✔ Data terkirim. Bukti transfer tidak bisa dikirim lewat mode ini — kirim ke WhatsApp admin."
+          : "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
         status.className = "form-status ok";
         showWaButton(data);
         btnGroup.classList.remove("hidden");
@@ -170,33 +266,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (_) {
         status.textContent =
           "✖ Gagal mengirim pendaftaran. Periksa koneksi internet lalu coba lagi.";
-        status.className = "form-status err";
-      }
-    } else if (BMA_CONFIG.API_URL) {
-      /* ---------- Mode alternatif: kirim ke Google Sheets ---------- */
-      status.textContent = "Mengirim pendaftaran…";
-      status.className = "form-status";
-      try {
-        const res = await fetch(BMA_CONFIG.API_URL, {
-          method: "POST",
-          // text/plain agar tidak memicu CORS preflight (Apps Script tidak mendukungnya)
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "create",
-            key: BMA_CONFIG.ADMIN_KEY,
-            data,
-          }),
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Server menolak data.");
-        status.textContent =
-          "✔ Pendaftaran terkirim! Tim BMA Bali akan menghubungimu via WhatsApp dalam 1×24 jam.";
-        status.className = "form-status ok";
-        showWaButton(data);
-        form.reset();
-      } catch (err) {
-        status.textContent =
-          "✖ Gagal mengirim pendaftaran (" + err.message + "). Silakan coba lagi.";
         status.className = "form-status err";
       }
     } else {
