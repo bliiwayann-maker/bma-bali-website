@@ -128,7 +128,7 @@ function renderTable() {
         <td class="num">${i + 1}</td>
         <td class="num">${formatTime(d.waktu)}</td>
         <td>${escapeHtml(d.nama)}</td>
-        <td>${escapeHtml(d.tempatLahir ? `${d.tempatLahir}, ${d.tanggalLahir}` : d.ttl || "-")}</td>
+        <td>${escapeHtml(d.tempatLahir ? `${d.tempatLahir}, ${formatTanggalLahir(d.tanggalLahir)}` : d.ttl || "-")}</td>
         <td>${escapeHtml(d.gender || "-")}</td>
         <td>${escapeHtml(d.wa)}</td>
         <td>${escapeHtml([d.ayah, d.ibu].filter(Boolean).join(" / ") || d.ortu || "-")}</td>
@@ -146,6 +146,25 @@ function renderTable() {
     .join("");
 
   emptyNote.classList.toggle("hidden", filtered.length > 0);
+}
+
+function formatTanggalLahir(v) {
+  if (!v) return "-";
+  const s = String(v);
+  const d = new Date(s);
+  if (!isNaN(d.getTime()) && /GMT|UTC|\d{4}-\d{2}-\d{2}/.test(s)) {
+    try {
+      return new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Makassar",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(d);
+    } catch (_) {
+      /* lanjut ke fallback */
+    }
+  }
+  return s;
 }
 
 function formatTime(iso) {
