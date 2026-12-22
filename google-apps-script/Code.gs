@@ -18,7 +18,7 @@ const HEADERS = [
   'Waktu', 'Nama Lengkap', 'Nama Panggilan', 'Tempat Lahir', 'Tanggal Lahir',
   'Gender', 'Alamat', 'NISN', 'NIK', 'No. WhatsApp', 'Email',
   'Nama Ayah', 'Pekerjaan Ayah', 'WA Ayah', 'Nama Ibu', 'Pekerjaan Ibu', 'WA Ibu',
-  'Size Jersey', 'Bukti Transfer',
+  'Size Jersey', 'Kode Promo', 'Bukti Transfer',
 ];
 
 /* ---------- Router ---------- */
@@ -75,6 +75,7 @@ function handle(req) {
         d.kerjaIbu || '',
         d.waIbu || '',
         d.jersey || '',
+        d.promo || '',
         fileUrl,
       ]);
       return out({ ok: true });
@@ -164,7 +165,8 @@ function readRows() {
       kerjaIbu: String(r[15]),
       waIbu: String(r[16]),
       jersey: String(r[17]),
-      buktiTransfer: String(r[18] || ''),
+      promo: String(r[18] || ''),
+      buktiTransfer: String(r[19] || ''),
     }));
 }
 

@@ -133,6 +133,7 @@ function renderTable() {
         <td>${escapeHtml(d.wa)}</td>
         <td>${escapeHtml([d.ayah, d.ibu].filter(Boolean).join(" / ") || d.ortu || "-")}</td>
         <td>${escapeHtml(d.jersey || "-")}</td>
+        <td>${escapeHtml(d.promo || "-")}</td>
         <td>${
           /^https?:\/\//.test(d.buktiTransfer || "")
             ? `<a href="${escapeHtml(d.buktiTransfer)}" target="_blank" rel="noopener">Lihat</a>`
@@ -203,9 +204,9 @@ document.getElementById("btnExport").addEventListener("click", () => {
     alert("Belum ada data untuk diexport.");
     return;
   }
-  const headers = ["Waktu", "Nama Lengkap", "Panggilan", "Tempat Lahir", "Tanggal Lahir", "Gender", "WhatsApp", "Email", "Ayah", "Pekerjaan Ayah", "WA Ayah", "Ibu", "Pekerjaan Ibu", "WA Ibu", "Jersey", "Alamat", "Bukti Transfer"];
+  const headers = ["Waktu", "Nama Lengkap", "Panggilan", "Tempat Lahir", "Tanggal Lahir", "Gender", "WhatsApp", "Email", "Ayah", "Pekerjaan Ayah", "WA Ayah", "Ibu", "Pekerjaan Ibu", "WA Ibu", "Jersey", "Kode Promo", "Alamat", "Bukti Transfer"];
   const rows = cache.map((d) =>
-    [d.waktu, d.nama, d.panggilan, d.tempatLahir, d.tanggalLahir, d.gender, d.wa, d.email, d.ayah, d.kerjaAyah, d.waAyah, d.ibu, d.kerjaIbu, d.waIbu, d.jersey, d.alamat, d.buktiTransfer]
+    [d.waktu, d.nama, d.panggilan, d.tempatLahir, d.tanggalLahir, d.gender, d.wa, d.email, d.ayah, d.kerjaAyah, d.waAyah, d.ibu, d.kerjaIbu, d.waIbu, d.jersey, d.promo, d.alamat, d.buktiTransfer]
       .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
       .join(";")
   );
