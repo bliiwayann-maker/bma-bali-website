@@ -4,6 +4,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Navbar: background saat scroll ---------- */
   const navbar = document.getElementById("navbar");
+  const scrollProgress = document.getElementById("scrollProgress");
 
   /* ---------- Highlight menu sesuai section aktif ---------- */
   const sections = ["hero", "about", "program", "selection", "news", "contact"]
@@ -22,11 +23,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const updateScrollProgress = () => {
+    if (!scrollProgress) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    scrollProgress.style.transform = `scaleX(${ratio})`;
+  };
+
+  let scrollTicking = false;
   const onScroll = () => {
     navbar.classList.toggle("scrolled", window.scrollY > 40);
     highlightActiveLink();
+    updateScrollProgress();
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        onScroll();
+        scrollTicking = false;
+      });
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", updateScrollProgress, { passive: true });
   onScroll();
 
   /* ---------- Menu mobile ---------- */
@@ -58,6 +80,20 @@ document.addEventListener("DOMContentLoaded", () => {
     { threshold: 0.12 }
   );
   document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+  /* ---------- Garis emas section tergambar saat masuk viewport ---------- */
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          sectionObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.04, rootMargin: "0px 0px -6% 0px" }
+  );
+  document.querySelectorAll(".section").forEach((section) => sectionObserver.observe(section));
 
   /* ---------- Form Pendaftaran ---------- */
   const form = document.getElementById("formDaftar");
