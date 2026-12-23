@@ -6,7 +6,7 @@
    server). Untuk data sensitif, gunakan backend + auth sungguhan.
    ============================================================ */
 
-// ⚙️ Kredensial admin lokal (mode demo) — GANTI sebelum dipakai sungguhan!
+// Catatan: Kredensial admin lokal (mode demo) — GANTI sebelum dipakai sungguhan!
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "bma2026";
 
@@ -86,7 +86,7 @@ async function refresh() {
   dashNote.textContent = "Memuat data…";
   const err = await loadData();
   if (err) {
-    dashNote.textContent = "✖ " + err;
+    dashNote.innerHTML = '<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>' + escapeHtml(err);
     dashNote.className = "dash-note err";
   } else {
     dashNote.textContent = BMA_CONFIG.API_URL

@@ -133,6 +133,18 @@ document.addEventListener("DOMContentLoaded", () => {
     btnWa.classList.remove("hidden");
   };
 
+  const setStatus = (text, type = "", icon = "") => {
+    status.textContent = "";
+    if (icon) {
+      const i = document.createElement("i");
+      i.className = `fa-solid fa-${icon}`;
+      i.setAttribute("aria-hidden", "true");
+      status.appendChild(i);
+    }
+    status.appendChild(document.createTextNode(text));
+    status.className = `form-status${type ? " " + type : ""}`;
+  };
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -157,15 +169,13 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
     if (!valid) {
-      status.textContent = "Mohon lengkapi kolom bertanda * terlebih dahulu.";
-      status.className = "form-status err";
+      setStatus("Mohon lengkapi kolom bertanda * terlebih dahulu.", "err", "circle-exclamation");
       return;
     }
 
     const file = fileInput && fileInput.files ? fileInput.files[0] : null;
     if (file && file.size > MAX_FILE_MB * 1024 * 1024) {
-      status.textContent = `Ukuran file terlalu besar (maksimal ${MAX_FILE_MB} MB).`;
-      status.className = "form-status err";
+      setStatus(`Ukuran file terlalu besar (maksimal ${MAX_FILE_MB} MB).`, "err", "circle-exclamation");
       return;
     }
 
@@ -176,8 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (BMA_CONFIG.API_URL) {
       /* ---------- Mode utama: Apps Script (Sheets + Drive) ---------- */
-      status.textContent = "Mengirim pendaftaran & bukti transfer…";
-      status.className = "form-status";
+      setStatus("Mengirim pendaftaran & bukti transfer…");
       try {
         const filePayload = await fileToPayload(file);
 
@@ -202,21 +211,24 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error((json && json.error) || `HTTP ${res.status}`);
         }
 
-        status.textContent =
-          "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
-        status.className = "form-status ok";
+        setStatus(
+          "Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.",
+          "ok",
+          "circle-check"
+        );
         showWaButton(data);
         btnGroup.classList.remove("hidden");
         form.reset();
       } catch (err) {
-        status.textContent =
-          "✖ Gagal mengirim pendaftaran (" + err.message + "). Silakan coba lagi.";
-        status.className = "form-status err";
+        setStatus(
+          "Gagal mengirim pendaftaran (" + err.message + "). Silakan coba lagi.",
+          "err",
+          "circle-xmark"
+        );
       }
     } else if (BMA_CONFIG.GOOGLE_FORM.ACTION) {
       /* ---------- Mode cadangan: kirim ke Google Form ---------- */
-      status.textContent = "Mengirim pendaftaran…";
-      status.className = "form-status";
+      setStatus("Mengirim pendaftaran…");
       try {
         const E = BMA_CONFIG.GOOGLE_FORM.ENTRIES;
         // Google Form menerima tanggal dalam format ISO (YYYY-MM-DD)
@@ -256,17 +268,22 @@ document.addEventListener("DOMContentLoaded", () => {
           body: params.toString(),
         });
 
-        status.textContent = file
-          ? "✔ Data terkirim. Bukti transfer tidak bisa dikirim lewat mode ini — kirim ke WhatsApp admin."
-          : "✔ Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.";
-        status.className = "form-status ok";
+        setStatus(
+          file
+            ? "Data terkirim. Bukti transfer tidak bisa dikirim lewat mode ini — kirim ke WhatsApp admin."
+            : "Pendaftaran terkirim! Cek grup WhatsApp BMA untuk info latihan perdana.",
+          "ok",
+          "circle-check"
+        );
         showWaButton(data);
         btnGroup.classList.remove("hidden");
         form.reset();
       } catch (_) {
-        status.textContent =
-          "✖ Gagal mengirim pendaftaran. Periksa koneksi internet lalu coba lagi.";
-        status.className = "form-status err";
+        setStatus(
+          "Gagal mengirim pendaftaran. Periksa koneksi internet lalu coba lagi.",
+          "err",
+          "circle-xmark"
+        );
       }
     } else {
       /* ---------- Mode demo: simpan ke localStorage ---------- */
@@ -278,9 +295,11 @@ document.addEventListener("DOMContentLoaded", () => {
         /* localStorage tidak tersedia — lanjut saja */
       }
 
-      status.textContent =
-        "⚠ Backend pendaftaran belum terhubung. Data BELUM terkirim — silakan hubungi admin BMA.";
-      status.className = "form-status err";
+      setStatus(
+        "Backend pendaftaran belum terhubung. Data BELUM terkirim — silakan hubungi admin BMA.",
+        "err",
+        "triangle-exclamation"
+      );
       showWaButton(data);
     }
   });
