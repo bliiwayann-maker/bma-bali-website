@@ -976,12 +976,14 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
 .news-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  align-items: start;
+  align-items: stretch;
   gap: 1.5rem;
   margin-top: 2.6rem;
 }
 .n-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, #161616 0%, #0c0c0c 100%);
   border: 1px solid var(--line);
   overflow: hidden;
@@ -1006,11 +1008,8 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
     0 0 40px rgba(212, 175, 55, 0.07);
 }
 .n-card:hover::before { transform: scaleX(1); }
-.n-card:nth-child(1) .n-media { aspect-ratio: 900 / 1608; }
-.n-card:nth-child(2) .n-media { aspect-ratio: 900 / 1363; }
-.n-card:nth-child(3) .n-media { aspect-ratio: 900 / 1316; }
 .n-media {
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 3 / 5;
   overflow: hidden;
   position: relative;
   display: grid;
@@ -1035,7 +1034,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
   transition: transform 0.55s ease, filter 0.55s ease;
 }
 .n-card:hover .n-media img { transform: scale(1.025); filter: grayscale(0); }
-.n-body { padding: 1.4rem 1.4rem 1.7rem; }
+.n-body { flex: 1; padding: 1.4rem 1.4rem 1.7rem; }
 .n-date {
   display: inline-flex;
   align-items: center;
