@@ -1132,6 +1132,74 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
 .admin-link { color: #57544d; letter-spacing: 2px; transition: color 0.25s ease; }
 .admin-link:hover { color: var(--gold); }
 
+/* ---------- Floating WhatsApp ---------- */
+.wa-float {
+  position: fixed;
+  right: clamp(16px, 2.2vw, 28px);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #25d366 0%, #1ebe5a 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(37, 211, 102, 0.1),
+    0 0 26px rgba(37, 211, 102, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+.wa-float::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(37, 211, 102, 0.55);
+  animation: waPulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+.wa-float i {
+  position: relative;
+  z-index: 1;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.wa-float-label {
+  position: relative;
+  z-index: 1;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  margin-left: 0;
+  opacity: 0;
+  transition: max-width 0.35s ease, opacity 0.25s ease, margin-left 0.35s ease;
+}
+.wa-float:hover {
+  transform: translateY(-3px) scale(1.03);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(37, 211, 102, 0.12),
+    0 0 34px rgba(37, 211, 102, 0.38);
+}
+.wa-float:hover .wa-float-label,
+.wa-float:focus-visible .wa-float-label {
+  max-width: 170px;
+  margin-left: 0.55rem;
+  opacity: 1;
+}
+@keyframes waPulse {
+  0% { transform: scale(1); opacity: 0.75; }
+  70%, 100% { transform: scale(1.35); opacity: 0; }
+}
+
 /* ---------- Reveal animation ---------- */
 .reveal {
   opacity: 0;
@@ -1193,6 +1261,7 @@ h3 { font-size: 1.25rem; letter-spacing: 1px; }
 }
 
 @media (max-width: 720px) {
+  .wa-float-label { display: none; }
   .hamburger { display: flex; }
   .nav-links {
     position: fixed;

@@ -150,6 +150,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // Link grup WhatsApp (jika dikonfigurasi)
   if (BMA_CONFIG.WA_GROUP) btnGroup.href = BMA_CONFIG.WA_GROUP;
 
+  // Tombol WhatsApp mengambang (kanan bawah)
+  const waFloat = document.getElementById("waFloat");
+  if (waFloat) {
+    if (BMA_CONFIG.WA_CONTACT) {
+      const waMsg =
+        BMA_CONFIG.WA_CONTACT_MESSAGE ||
+        "Halo Admin BMA Bali, saya ingin bertanya tentang pendaftaran.";
+      waFloat.href = `https://wa.me/${BMA_CONFIG.WA_CONTACT}?text=${encodeURIComponent(waMsg)}`;
+    } else {
+      waFloat.classList.add("hidden");
+    }
+  }
+
   // Tampilkan tombol konfirmasi WhatsApp dengan pesan berisi data pendaftar
   const showWaButton = (data) => {
     if (!BMA_CONFIG.ADMIN_WA) return;

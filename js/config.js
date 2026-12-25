@@ -27,4 +27,9 @@ const BMA_CONFIG = {
   // Nomor WhatsApp admin untuk tombol konfirmasi (format internasional tanpa +)
   // Contoh: "6281234567890". Kosongkan ("") untuk menyembunyikan tombol WhatsApp.
   ADMIN_WA: "",
+
+  // Tombol WhatsApp mengambang di kanan bawah
+  // Format internasional tanpa + (contoh: "6289528754141")
+  WA_CONTACT: "6289528754141",
+  WA_CONTACT_MESSAGE: "Halo Admin BMA Bali, saya ingin bertanya tentang pendaftaran.",
 };
